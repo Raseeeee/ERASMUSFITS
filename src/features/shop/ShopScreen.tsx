@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Screen, inputClass } from '../../components/ui';
 import { fmt, fmtMoney } from '../../components/format';
-import { countries, priceTables, seedFoodMap, substitutionGroups } from '../../data/countries';
+import { originStaples, priceTables, seedFoodMap, substitutionGroups } from '../../data/countries';
+import { countryName } from '../../components/countryName';
 import { seedFoods } from '../../data/foods';
 import { ALLERGENS, type Allergen } from '../../domain/allergens';
 import { foodName } from '../../domain/foods';
@@ -38,7 +39,7 @@ export function ShopScreen() {
     [table, shopPrefs.excluded, lang],
   );
   const eq = useMemo(
-    () => (origin ? equivalents(countries[origin].staples, table, seedFoodMap, substitutionGroups) : []),
+    () => (origin ? equivalents(originStaples(origin), table, seedFoodMap, substitutionGroups) : []),
     [origin, table],
   );
 
@@ -218,7 +219,7 @@ export function ShopScreen() {
       {origin && eq.length > 0 && (
         <Card>
           <h2 className="mb-1 font-semibold">{t('shop.equivalents', { country: t(`countries.${buyCountry}`) })}</h2>
-          <p className="mb-2 text-sm text-mu">{t('shop.equivalentsHint', { origin: t(`countries.${origin}`) })}</p>
+          <p className="mb-2 text-sm text-mu">{t('shop.equivalentsHint', { origin: countryName(origin, i18n.language) })}</p>
           <ul className="divide-y divide-bd" aria-label={t('shop.equivalents', { country: t(`countries.${buyCountry}`) })}>
             {eq.map((e) => (
               <li key={e.homeFoodId} className="py-2 text-sm">

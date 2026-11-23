@@ -119,5 +119,4 @@ export function Disclaimer() {
   );
 }
 
-const FLAGS: Record<string, string> = { ES: '🇪🇸', IT: '🇮🇹', DE: '🇩🇪', PL: '🇵🇱', TR: '🇹🇷' };
-export const flag = (code: string) => FLAGS[code] ?? '';
+export { flagOf as flag } from '../domain/cuisine';

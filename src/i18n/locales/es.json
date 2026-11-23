@@ -41,7 +41,10 @@
     "nationality": "Nacionalidad",
     "sameCountry": "El destino debe ser distinto del país de origen.",
     "acceptPrivacy": "He leído y acepto la",
-    "privacyLink": "política de privacidad"
+    "privacyLink": "política de privacidad",
+    "originMain": "Con recetas y precios",
+    "originOther": "Otros países",
+    "originAdapted": "Adaptaremos las recetas a la cocina de tu país con lo que se vende donde vas."
   },
   "profile": {
     "title": "Tu perfil",
@@ -343,7 +346,14 @@
     "added": "Añadido a {{meal}}.",
     "notFound": "Receta no encontrada.",
     "back": "Volver a recetas",
-    "total": "Total receta"
+    "total": "Total receta",
+    "adaptable": "Se adapta a tu cocina",
+    "originHint": "Recetas del país donde estás, con un toque de {{country}}: abre una para ver cómo adaptarla a tu cocina.",
+    "adaptTitle": "Al estilo de {{country}}",
+    "adaptToggle": "Adaptar a la cocina de {{country}}",
+    "swapsLabel": "Cambios de ingredientes",
+    "swap": "{{from}} {{gramsFrom}} g → {{to}} {{gramsTo}} g",
+    "swapStepsNote": "En los pasos, usa el ingrediente nuevo donde aparezca el original. Las kcal se mantienen."
   },
   "shop": {
     "title": "Compra barata",
@@ -543,5 +553,19 @@
     "software": "Hecho con React, React Router, i18next y react-i18next, Zustand, Tailwind CSS, vite-plugin-pwa y Workbox (licencia MIT), Dexie (Apache-2.0) y javascript-lp-solver (Unlicense).",
     "licenseLink": "Ver licencia",
     "siteLink": "Visitar"
+  },
+  "cuisine": {
+    "southEurope": "Aceite de oliva, ajo, tomate y hierbas: casi todo lo de aquí te sonará.",
+    "centralEastEurope": "Prueba con eneldo, pimentón y un poco de nata agria o yogur para darle el toque de casa.",
+    "northWestEurope": "Patata, pan integral y lácteos frescos encajan con casi todas estas recetas.",
+    "anglo": "Para el desayuno, avena con crema de cacahuete; para cenar, añade alubias y queso rallado.",
+    "eastAsia": "Sazona con salsa de soja, jengibre y ajo, y acompaña con arroz.",
+    "southeastAsia": "Dale el toque con lima, ajo, chile y salsa de pescado o de soja; sírvelo con arroz.",
+    "southAsia": "Comino, cúrcuma, garam masala y jengibre convierten casi cualquier receta en un curry. Acompaña con arroz o pan plano.",
+    "centralAsia": "Comino, cebolla y zanahoria en tiras le dan un aire de plov; acompaña con yogur.",
+    "mena": "Comino, pimentón, limón y un poco de tahini o yogur; sírvelo con pan plano.",
+    "subSaharan": "Sofrito de cebolla, tomate y pimiento con un poco de cacahuete o chile, y arroz o boniato.",
+    "latam": "Comino, lima, cilantro y un poco de chile; sírvelo en tortilla o con arroz y frijoles.",
+    "global": "Ajusta las especias a tu gusto: las kcal y los macros no cambian."
   }
 }

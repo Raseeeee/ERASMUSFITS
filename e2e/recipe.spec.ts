@@ -58,3 +58,25 @@ test.describe('recetas y compra (Erasmus ES → TR)', () => {
     await expect(page.getByRole('list', { name: 'Lista de la compra' })).not.toContainText('Muslo');
   });
 });
+
+test.describe('origen sin datos propios (Erasmus JP → TR)', () => {
+  test('las recetas se adaptan a la cocina de Japón y se pueden dejar como el original', async ({ page }) => {
+    await seedOnboarded(page, { trip: { erasmus: true, origin: 'JP', destination: 'TR' } });
+    await page.getByRole('link', { name: 'Recetas' }).click();
+    await expect(page.getByTestId('origin-hint')).toContainText('Japón');
+    await page.getByRole('checkbox', { name: 'Solo las que encajan con mi objetivo' }).uncheck();
+    await expect(page.getByTestId('recipe-tr_bulgur_pilavi_tavuk')).toContainText('Se adapta a tu cocina');
+
+    await page.getByTestId('recipe-tr_bulgur_pilavi_tavuk').click();
+    await expect(page.getByTestId('cuisine-tip')).toContainText('salsa de soja');
+    await expect(page.getByTestId('swaps')).toContainText('Bulgur (crudo) 80 g → Arroz (crudo)');
+    const ingredients = page.getByRole('list', { name: 'Ingredientes', exact: true });
+    await expect(ingredients).toContainText('Arroz (crudo)');
+    const adaptedKcal = Number((await page.getByTestId('recipe-macros').textContent())!.match(/(\d+) kcal/)![1]);
+
+    await page.getByRole('checkbox', { name: 'Adaptar a la cocina de Japón' }).uncheck();
+    await expect(ingredients).toContainText('Bulgur (crudo)');
+    const originalKcal = Number((await page.getByTestId('recipe-macros').textContent())!.match(/(\d+) kcal/)![1]);
+    expect(Math.abs(adaptedKcal - originalKcal)).toBeLessThanOrEqual(15); // los cambios conservan las kcal
+  });
+});

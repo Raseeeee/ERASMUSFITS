@@ -41,7 +41,10 @@
     "nationality": "Nationality",
     "sameCountry": "Destination must be different from your home country.",
     "acceptPrivacy": "I have read and accept the",
-    "privacyLink": "privacy policy"
+    "privacyLink": "privacy policy",
+    "originMain": "With recipes and prices",
+    "originOther": "Other countries",
+    "originAdapted": "We'll adapt recipes to your country's cooking with what's sold where you're going."
   },
   "profile": {
     "title": "Your profile",
@@ -343,7 +346,14 @@
     "added": "Added to {{meal}}.",
     "notFound": "Recipe not found.",
     "back": "Back to recipes",
-    "total": "Whole recipe"
+    "total": "Whole recipe",
+    "adaptable": "Adapts to your cooking",
+    "originHint": "Recipes from where you are, with a {{country}} twist: open one to see how to adapt it to your cooking.",
+    "adaptTitle": "{{country}} style",
+    "adaptToggle": "Adapt to {{country}} cooking",
+    "swapsLabel": "Ingredient swaps",
+    "swap": "{{from}} {{gramsFrom}} g → {{to}} {{gramsTo}} g",
+    "swapStepsNote": "In the steps, use the new ingredient wherever the original appears. Calories stay the same."
   },
   "shop": {
     "title": "Budget shopping",
@@ -543,5 +553,19 @@
     "software": "Built with React, React Router, i18next and react-i18next, Zustand, Tailwind CSS, vite-plugin-pwa and Workbox (MIT licence), Dexie (Apache-2.0) and javascript-lp-solver (Unlicense).",
     "licenseLink": "View licence",
     "siteLink": "Visit"
+  },
+  "cuisine": {
+    "southEurope": "Olive oil, garlic, tomato and herbs: most of this will feel familiar.",
+    "centralEastEurope": "Try dill, paprika and a spoon of sour cream or yoghurt for a taste of home.",
+    "northWestEurope": "Potatoes, wholegrain bread and fresh dairy go well with almost all of these recipes.",
+    "anglo": "Oats with peanut butter for breakfast; add beans and grated cheese at dinner.",
+    "eastAsia": "Season with soy sauce, ginger and garlic, and serve with rice.",
+    "southeastAsia": "Add lime, garlic, chilli and fish or soy sauce; serve with rice.",
+    "southAsia": "Cumin, turmeric, garam masala and ginger turn almost any recipe into a curry. Serve with rice or flatbread.",
+    "centralAsia": "Cumin, onion and carrot strips give it a plov feel; serve with yoghurt.",
+    "mena": "Cumin, paprika, lemon and a little tahini or yoghurt; serve with flatbread.",
+    "subSaharan": "Fry onion, tomato and pepper with a little peanut or chilli, and serve with rice or sweet potato.",
+    "latam": "Cumin, lime, coriander and a little chilli; serve in a tortilla or with rice and beans.",
+    "global": "Adjust the spices to taste: calories and macros don't change."
   }
 }

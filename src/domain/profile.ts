@@ -1,4 +1,5 @@
 /** Validación del onboarding (pura). */
+import { isDataCountry, isOrigin } from './cuisine';
 import { isAdult, isGoalAllowed } from './targets';
 import type { BodyProfile, Trip } from './types';
 
@@ -39,7 +40,8 @@ export function validateProfile(p: BodyProfile): ProfileError[] {
 }
 
 export function validateTrip(t: Trip): boolean {
-  return t.erasmus ? t.origin !== t.destination : true;
+  if (!t.erasmus) return isDataCountry(t.nationality);
+  return isOrigin(t.origin) && isDataCountry(t.destination) && t.origin !== t.destination;
 }
 
 /** País cuyos supermercados/recetas usamos: destino si Erasmus, si no nacionalidad. */

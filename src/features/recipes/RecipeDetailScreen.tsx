@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Button, Card, Screen, Segmented, inputClass } from '../../components/ui';
+import { Button, Card, Screen, Segmented, flag, inputClass } from '../../components/ui';
+import { countryName } from '../../components/countryName';
+import { cuisineOf, isDataCountry } from '../../domain/cuisine';
 import { fmt, fmtMoney } from '../../components/format';
 import { priceTables, seedFoodMap } from '../../data/countries';
 import { allRecipes } from '../../data/recipes';
@@ -11,14 +13,15 @@ import { costFor } from '../../domain/prices';
 import { ingredientsForServings, recipeInfo } from '../../domain/recipes';
 import { addEntries } from '../../store/logRepo';
 import { Badge } from './RecipesScreen';
-import { useCountries } from './useRecipeData';
+import { adaptRecipe, useCountries } from './useRecipeData';
 
 export function RecipeDetailScreen() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { id } = useParams();
   const navigate = useNavigate();
-  const { buyCountry } = useCountries();
+  const { buyCountry, origin } = useCountries();
+  const [adapt, setAdapt] = useState(true);
   const table = priceTables[buyCountry];
   const recipe = allRecipes.find((r) => r.id === id);
   const [servings, setServings] = useState('1');
@@ -35,10 +38,15 @@ export function RecipeDetailScreen() {
     );
   }
 
-  const info = recipeInfo(recipe, seedFoodMap, table);
+  const adapted = adaptRecipe(recipe, origin, table);
+  const shown = adapt ? adapted.recipe : recipe;
+  const cuisine = origin && !isDataCountry(origin) ? cuisineOf(origin) : null;
+  const region = cuisine?.kind === 'region' ? cuisine.region : null;
+  const originLabel = origin ? `${flag(origin)} ${countryName(origin, lang)}` : '';
+  const info = recipeInfo(shown, seedFoodMap, table);
   const n = Number(servings.replace(',', '.'));
   const valid = Number.isFinite(n) && n > 0 && n <= 10;
-  const items = recipe.ingredients.map((i) => ({ ...i, item: table.items[i.foodId] }));
+  const items = shown.ingredients.map((i) => ({ ...i, item: table.items[i.foodId] }));
   const verified = items.filter((i) => i.item?.confidence === 'verificado').length;
   const confidence = verified === 0 ? 'estimado' : verified === items.length ? 'verificado' : 'mixed';
   const latest = items.map((i) => i.item?.date ?? '').sort().pop() ?? table.updated;
@@ -47,7 +55,7 @@ export function RecipeDetailScreen() {
 
   async function add() {
     if (!valid || !recipe) return;
-    const toLog = ingredientsForServings(recipe, n).map((i) => ({ food: seedFoodMap.get(i.foodId)!, grams: i.grams }));
+    const toLog = ingredientsForServings(shown, n).map((i) => ({ food: seedFoodMap.get(i.foodId)!, grams: i.grams }));
     const date = localISODate();
     await addEntries(date, meal, toLog);
     navigate(`/today?date=${date}`);
@@ -84,12 +92,47 @@ export function RecipeDetailScreen() {
         <p className="mt-1 text-xs text-mu">
           {t('recipes.priceNote', {
             country: t(`countries.${buyCountry}`),
-            store: table.items[recipe.ingredients[0].foodId]?.store ?? '',
+            store: table.items[shown.ingredients[0].foodId]?.store ?? '',
             confidence: t(`recipes.confidence.${confidence}`),
             date: latest,
           })}
         </p>
       </Card>
+
+      {region && (
+        <Card>
+          <h2 className="mb-1 font-semibold">{t('recipes.adaptTitle', { country: originLabel })}</h2>
+          <p className="mb-2 text-sm" data-testid="cuisine-tip">
+            {t(`cuisine.${region}`)}
+          </p>
+          {adapted.swaps.length > 0 && (
+            <>
+              <label className="mb-2 flex min-h-11 items-center gap-3 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  className="size-6 shrink-0 accent-ac"
+                  checked={adapt}
+                  onChange={(e) => setAdapt(e.target.checked)}
+                />
+                {t('recipes.adaptToggle', { country: countryName(origin!, lang) })}
+              </label>
+              <ul className="space-y-1 text-sm text-mu" aria-label={t('recipes.swapsLabel')} data-testid="swaps">
+                {adapted.swaps.map((sw) => (
+                  <li key={sw.from}>
+                    {t('recipes.swap', {
+                      from: foodName(seedFoodMap.get(sw.from)!, lang),
+                      gramsFrom: sw.gramsFrom,
+                      to: foodName(seedFoodMap.get(sw.to)!, lang),
+                      gramsTo: sw.gramsTo,
+                    })}
+                  </li>
+                ))}
+              </ul>
+              {adapt && <p className="mt-2 text-xs text-mu">{t('recipes.swapStepsNote')}</p>}
+            </>
+          )}
+        </Card>
+      )}
 
       <Card>
         <h2 className="mb-2 font-semibold">{t('recipes.ingredients')}</h2>

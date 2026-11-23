@@ -26,7 +26,8 @@ export interface SportPlan {
 }
 
 export type Trip =
-  | { erasmus: true; origin: CountryCode; destination: CountryCode }
+  /** `origin`: cualquier país (ISO alfa-2, ver `ORIGIN_COUNTRIES`); `destination`: uno con datos. */
+  | { erasmus: true; origin: string; destination: CountryCode }
   | { erasmus: false; nationality: CountryCode };
 
 export interface BodyProfile {

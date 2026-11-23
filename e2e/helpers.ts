@@ -11,6 +11,8 @@ export interface SeedData {
   entries?: unknown[];
   days?: unknown[];
   weights?: unknown[];
+  /** Viaje (por defecto Erasmus ES → TR). */
+  trip?: { erasmus: true; origin: string; destination: string } | { erasmus: false; nationality: string };
 }
 
 /** Salta el onboarding escribiendo el perfil (y datos opcionales) directamente en IndexedDB. */
@@ -18,7 +20,7 @@ export async function seedOnboarded(page: Page, data: SeedData = {}) {
   await page.goto('/');
   await page.waitForURL(/\/onboarding/);
   await page.evaluate(
-    ({ profile, entries, days, weights }) =>
+    ({ profile, entries, days, weights, trip }) =>
       new Promise<void>((resolve, reject) => {
         const req = indexedDB.open('erasmus-fits');
         req.onerror = () => reject(req.error);
@@ -27,7 +29,7 @@ export async function seedOnboarded(page: Page, data: SeedData = {}) {
           const tx = db.transaction(['kv', 'entries', 'days', 'weights'], 'readwrite');
           const kv = tx.objectStore('kv');
           kv.put({ key: 'language', value: 'es' });
-          kv.put({ key: 'trip', value: { erasmus: true, origin: 'ES', destination: 'TR' } });
+          kv.put({ key: 'trip', value: trip });
           kv.put({ key: 'profile', value: profile });
           kv.put({ key: 'overrides', value: {} });
           kv.put({ key: 'onboarded', value: true });
@@ -46,6 +48,7 @@ export async function seedOnboarded(page: Page, data: SeedData = {}) {
       entries: data.entries ?? [],
       days: data.days ?? [],
       weights: data.weights ?? [],
+      trip: data.trip ?? { erasmus: true, origin: 'ES', destination: 'TR' },
     },
   );
   await page.goto('/today');

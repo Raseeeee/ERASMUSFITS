@@ -89,4 +89,15 @@ test.describe('onboarding', () => {
     await expect(page.getByText('Are you going on Erasmus?')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
+
+  test('se puede venir de cualquier país (p. ej. Japón) a uno con datos', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('País de origen').selectOption('JP');
+    await expect(page.getByText('Adaptaremos las recetas a la cocina de tu país')).toBeVisible();
+    await expect(page.getByLabel('País de destino').locator('option')).toHaveCount(6); // "Elige…" + 5 con datos
+    await page.getByLabel('País de destino').selectOption('PL');
+    await page.getByRole('checkbox', { name: /acepto la/ }).check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('heading', { name: 'Tu perfil' })).toBeVisible();
+  });
 });

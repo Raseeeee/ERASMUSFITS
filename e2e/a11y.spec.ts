@@ -48,6 +48,16 @@ for (const scheme of ['light', 'dark'] as const) {
       }
     });
 
+    test('receta adaptada a otro origen (JP → TR)', async ({ page }) => {
+      await seedOnboarded(page, { trip: { erasmus: true, origin: 'JP', destination: 'TR' } });
+      await page.goto('/recipes');
+      await expect(page.getByTestId('origin-hint')).toBeVisible();
+      await audit(page, 'recipes-JP');
+      await page.goto('/recipes/tr_bulgur_pilavi_tavuk');
+      await expect(page.getByTestId('swaps')).toBeVisible();
+      await audit(page, 'recipe-adapted');
+    });
+
     test('foto del plato con resultados', async ({ page }) => {
       await seedOnboarded(page);
       await page.route('**/api/photo-estimate', (route) =>

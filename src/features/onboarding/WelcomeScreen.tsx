@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { Button, Card, Disclaimer, Field, Screen, Segmented, flag, inputClass } from '../../components/ui';
 import { COUNTRIES, LANGUAGES, type CountryCode, type Language, type Trip } from '../../domain/types';
 import { validateTrip } from '../../domain/profile';
+import { ORIGIN_COUNTRIES, isDataCountry } from '../../domain/cuisine';
+import { countryName } from '../../components/countryName';
 import { useAppStore } from '../../store/appStore';
 import { PRIVACY_UPDATED } from '../legal/privacyVersion';
 
@@ -15,7 +17,7 @@ export function WelcomeScreen() {
   const [accepted, setAccepted] = useState(privacyAccepted === PRIVACY_UPDATED);
 
   const [erasmus, setErasmus] = useState<boolean>(saved ? saved.erasmus : true);
-  const [origin, setOrigin] = useState<CountryCode | ''>(saved?.erasmus ? saved.origin : '');
+  const [origin, setOrigin] = useState<string>(saved?.erasmus ? saved.origin : '');
   const [destination, setDestination] = useState<CountryCode | ''>(saved?.erasmus ? saved.destination : '');
   const [nationality, setNationality] = useState<CountryCode | ''>(
     saved && !saved.erasmus ? saved.nationality : '',
@@ -28,6 +30,40 @@ export function WelcomeScreen() {
   if (!erasmus && nationality) trip = { erasmus: false, nationality };
   const sameCountry = erasmus && !!origin && origin === destination;
   const valid = !!trip && validateTrip(trip);
+
+  // Origen: primero los países con recetas y precios; después el resto, por orden alfabético.
+  const otherOrigins = useMemo(
+    () =>
+      ORIGIN_COUNTRIES.filter((c) => !isDataCountry(c))
+        .map((c) => ({ c, name: countryName(c, lang) }))
+        .sort((a, b) => a.name.localeCompare(b.name, lang)),
+    [lang],
+  );
+  const originSelect = (
+    <Field label={t('welcome.origin')} help={origin && !isDataCountry(origin) ? t('welcome.originAdapted') : undefined}>
+      {(a) => (
+        <select {...a} className={inputClass} value={origin} onChange={(e) => setOrigin(e.target.value)}>
+          <option value="" disabled>
+            {t('common.choose')}
+          </option>
+          <optgroup label={t('welcome.originMain')}>
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c}>
+                {flag(c)} {t(`countries.${c}`)}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label={t('welcome.originOther')}>
+            {otherOrigins.map(({ c, name }) => (
+              <option key={c} value={c}>
+                {flag(c)} {name}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      )}
+    </Field>
+  );
 
   const countrySelect = (label: string, value: CountryCode | '', onChange: (c: CountryCode) => void, error?: string | null) => (
     <Field label={label} error={error}>
@@ -80,7 +116,7 @@ export function WelcomeScreen() {
         />
         {erasmus ? (
           <>
-            {countrySelect(t('welcome.origin'), origin, setOrigin)}
+            {originSelect}
             {countrySelect(t('welcome.destination'), destination, setDestination, sameCountry ? t('welcome.sameCountry') : null)}
           </>
         ) : (

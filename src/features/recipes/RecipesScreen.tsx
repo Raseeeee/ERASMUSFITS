@@ -10,6 +10,8 @@ import { COUNTRIES, type CountryCode } from '../../domain/types';
 import { useAppStore } from '../../store/appStore';
 import { useRemaining } from '../today/useDayStatus';
 import { useCountries, useRecipeInfos } from './useRecipeData';
+import { countryName } from '../../components/countryName';
+import { isDataCountry } from '../../domain/cuisine';
 
 export function Badge({ children }: { children: React.ReactNode }) {
   return <span className="rounded border border-bd px-1.5 py-0.5 text-xs text-mu">{children}</span>;
@@ -19,7 +21,7 @@ export function RecipesScreen() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const goal = useAppStore((s) => s.profile?.goal);
-  const { buyCountry } = useCountries();
+  const { buyCountry, origin } = useCountries();
   const currency = priceTables[buyCountry].currency;
 
   const [country, setCountry] = useState<CountryCode>(buyCountry);
@@ -46,6 +48,11 @@ export function RecipesScreen() {
   return (
     <Screen title={t('recipes.title')}>
       <p className="mb-4 text-sm text-mu">{t('recipes.subtitle')}</p>
+      {origin && !isDataCountry(origin) && (
+        <p className="mb-4 rounded-lg bg-card p-3 text-sm" role="note" data-testid="origin-hint">
+          {flag(origin)} {t('recipes.originHint', { country: countryName(origin, lang) })}
+        </p>
+      )}
       <Card>
         <label className="mb-3 block text-sm font-medium">
           {t('recipes.country')}
@@ -134,6 +141,7 @@ export function RecipesScreen() {
                   {r.vegetarian && <Badge>{t('recipes.vegetarian')}</Badge>}
                   {r.highProtein && <Badge>{t('recipes.highProtein')}</Badge>}
                   {r.familiar && <Badge>{t('recipes.familiar')}</Badge>}
+                  {r.adaptable && <Badge>{t('recipes.adaptable')}</Badge>}
                 </div>
               </Link>
             </li>
