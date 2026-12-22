@@ -245,7 +245,7 @@ Registro de decisiones tomadas ante ambigüedades de `SPEC.md`. Formato: decisi�
 - Idioma, país (lleva a la bienvenida para cambiar Erasmus/país), perfil, objetivos, **unidades** (solo métricas: son las de los 5 países; las imperiales no aportan en este alcance), exportar, borrar todo, privacidad, créditos y versión (`__APP_VERSION__` desde `package.json`, ahora **0.9.0**: MVP completo a falta de los datos legales y la marca).
 
 ### Despliegue
-- `vercel.json`: framework Vite, `npm run build`, salida `dist`, fallback de la SPA excluyendo `/api/`, `sw.js` sin caché, assets inmutables y cabeceras de seguridad básicas. Instrucciones en el README.
+- `vercel.json`: framework Vite, `npm run build`, salida `dist`, fallback de la SPA excluyendo `/api/`, `sw.js` sin caché, assets inmutables y cabeceras de seguridad básicas. (El README es solo la guía de uso para usuarios.)
 - **No se ha desplegado** (no hay cuenta de Vercel en este entorno): la configuración está, pero falta comprobarla en un despliegue real.
 
 ### Pendiente / siguientes pasos
